@@ -1,3 +1,5 @@
+![Magdala Labs | Research](docs/assets/inclination.png)
+
 # Magdala Labs | Research
 
 ## ML-001 · When is parallel execution worth it?
