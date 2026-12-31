@@ -2,20 +2,17 @@
 
 # Magdala Labs | Research
 
-## ML-001 · When is parallel execution worth it?
+**Should I add another worker, or ask for another opinion?** The answer depends on what takes time and which mistakes matter. These two Flashpoint experiments compare adding resources with keeping the simpler approach.
 
-**Question.** At what batch size, if any, does distributing a fixed computation reduce time to a verified answer? This is a proposed experiment, not a performance claim.
+| Study | Finding | Check it yourself |
+|---|---|---|
+| [ML-001 · When is parallel execution worth it?](experiments/ml-001/README.md) | For 4,096 integer squares with saved results, two warm runners took 535 ms versus 678 ms for one. A local unsandboxed loop took 96 ms. No tested batch size justified distribution on speed alone. | [Raw timings](experiments/ml-001/timings.jsonl) · [Recalculate the tables](experiments/ml-001/report.py) · [Original protocol](https://github.com/Magda-la/research/blob/0159efb4b936cdc6764aa80e4ca7cdf17e190265/README.md) |
+| [ML-002 · When is a second opinion worth it?](experiments/ml-002/README.md) | Two rules got 650 of 1,000 synthetic cases right but missed very different obligations. In a separate recorded model comparison, changing the cost of false alarms reversed the ranking on held-out cases. | [Offline reproduction and cost check](experiments/ml-002/README.md#reproduce-the-offline-study) · [Recorded model results](https://github.com/Magda-la/flashpoint/blob/619f0cd784244e8bfbb97705ec7635da8bf845d6/flow/study03/live-metrics.json) |
 
-### Protocol
+## Read the numbers in context
 
-1. Use the [Flashpoint square module](https://github.com/Magda-la/flashpoint/blob/main/engine/examples/square.wat). Generate consecutive integers from 1 through N for N = 1, 16, 256 and 4,096. Use distinct job identifiers per run. Split oversized waves to respect the configured limit, recording the limit.
-2. Compare a local integer loop with equivalent result persistence, one Flashpoint runner and two runners. Keep the module, inputs and total CPU budget fixed. Record host specifications, software revisions, slot limits, process startup, storage, network and background load.
-3. Run a cold trial separately. For warm measurements, run 20 paired rounds per size, alternating order. Time from input preparation through reading every saved result. Set a 120-second deadline per round and retain failures.
-4. An independent checker must match every identifier exactly once and compare each result with the square of its original input. A missing, duplicated or wrong answer fails the round. Never silently resubmit uncertain jobs.
-5. Publish raw timings and failures, median and p95 per condition, and paired differences. Report a crossover only if both parallel conditions have complete verified runs and the faster configuration beats the best local baseline at two consecutive sizes. Otherwise report no demonstrated crossover.
+ML-001 times a **verified batch** on one machine, not the launch of thousands of containers. ML-002 measures **wrong answers and unanswered cases**, not just agreement. Neither is a production forecast. Each study gives its baseline, source revision, method, limitations and a way to check the figures without paid inference.
 
-### Interpretation
+For a deployment decision, [compare cold preparation, warm dispatch and completed work](https://github.com/Magda-la/flashpoint/blob/619f0cd784244e8bfbb97705ec7635da8bf845d6/docs/research.md). For a follow-up, repeat ML-001 with a fixed CPU quota and [forecast backtests](https://github.com/Magda-la/tokenfoundry) before selecting a runner. Repeat ML-002 with independent document families and a review budget fixed before scoring.
 
-This measures scheduling and persistence overhead for tiny deterministic jobs. It says nothing about AI inference speed or forecast quality. A follow-up should repeat the comparison on independent forecast backtests before selecting an execution policy for [TokenFoundry](https://github.com/Magda-la/tokenfoundry).
-
-[Existing Flashpoint measurements](https://github.com/Magda-la/flashpoint/blob/main/engine/lab/LIVE.md) · [Correctness checks](https://github.com/Magda-la/benchmarks)
+[Flashpoint](https://github.com/Magda-la/flashpoint) · [Correctness checks](https://github.com/Magda-la/benchmarks) · [Core measurements](https://github.com/Magda-la/flashpoint/blob/619f0cd784244e8bfbb97705ec7635da8bf845d6/engine/lab/LIVE.md)
